@@ -2307,6 +2307,7 @@ static int append_objects_from_xml_ex(const char* path, xmlDocPtr doc, xmlXPathC
 
 static bool GetXmlNsUrl(xmlDocPtr doc, string& nsurl)
 {
+  static pthread_mutex_t xml_ns_mutex = PTHREAD_MUTEX_INITIALIZER;
   static time_t tmLast = 0;  // cache for 60 sec.
   static string strNs("");
   static std::mutex nsMutex;
@@ -2315,6 +2316,7 @@ static bool GetXmlNsUrl(xmlDocPtr doc, string& nsurl)
   if(!doc){
     return result;
   }
+  AutoLock auto_lock(&xml_ns_mutex);
   if((tmLast + 60) < time(NULL)){
     std::lock_guard<std::mutex> lock(nsMutex);
     if ((tmLast + 60) < time(NULL)){
